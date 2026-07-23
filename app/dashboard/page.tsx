@@ -62,7 +62,11 @@ axios.get(`${API}/api/inventory/my`,{
 headers:{ Authorization:`Bearer ${token}` }
 }),
 
-axios.get(`${API}/api/booking/all`)
+axios.get(`${API}/api/booking/all`,{
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  }),
 
 ])
 .then(([inventoryRes,bookingRes])=>{
