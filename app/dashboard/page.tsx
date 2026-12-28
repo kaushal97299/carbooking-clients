@@ -52,82 +52,57 @@ typeof window !== "undefined"
 ? localStorage.getItem("token")
 : null;
 
-useEffect(()=>{
+useEffect(() => {
+  if (!token) return;
 
-if(!token) return;
+  axios
+    .get(`${API}/api/inventory/my`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+    .then((inventoryRes) => {
+      console.log("Inventory:", inventoryRes.data);
 
-Promise.all([
+      const carsData = inventoryRes.data;
 
-axios.get(`${API}/api/inventory/my`,{
-headers:{ Authorization:`Bearer ${token}` }
-}),
+      const approvedCars = carsData.filter(
+        (c: CarItem) => c.status === "approved"
+      );
 
-axios.get(`${API}/api/booking/all`,{
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  }),
+      const pendingCars = carsData.filter(
+        (c: CarItem) => c.status === "pending"
+      );
 
-])
-.then(([inventoryRes,bookingRes])=>{
+      const avgRating =
+        approvedCars.reduce(
+          (sum: number, c: CarItem) => sum + (c.rating || 0),
+          0
+        ) / (approvedCars.length || 1);
 
-const carsData = inventoryRes.data;
-const bookingsData = bookingRes.data;
+      const totalReviews = approvedCars.reduce(
+        (sum: number, c: CarItem) => sum + (c.reviews || 0),
+        0
+      );
 
-/* INVENTORY ANALYTICS */
+      setCars(carsData);
 
-const approvedCars =
-carsData.filter((c:CarItem)=>c.status==="approved");
+      setStats({
+        total: carsData.length,
+        approved: approvedCars.length,
+        pending: pendingCars.length,
+        revenue: 0,
+        avgRating: Number(avgRating.toFixed(1)),
+        reviews: totalReviews,
+        bookings: 0,
+      });
+    })
+    .catch((err) => {
+      console.error(err);
+    });
+}, [token]);
 
-const pendingCars =
-carsData.filter((c:CarItem)=>c.status==="pending");
 
-/* BOOKINGS ANALYTICS */
-
-const acceptedBookings =
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-bookingsData.filter((b:any)=>b.bookingStatus==="accepted");
-
-/* REVENUE */
-
-const revenue =
-acceptedBookings.reduce(
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(sum:number,b:any)=>sum+b.amount,
-0
-);
-
-/* RATINGS */
-
-const avgRating =
-approvedCars.reduce(
-(sum:number,c:CarItem)=>sum+(c.rating||0),
-0
-)/(approvedCars.length||1);
-
-const totalReviews =
-approvedCars.reduce(
-(sum:number,c:CarItem)=>sum+(c.reviews||0),
-0
-);
-
-setCars(carsData);
-
-setStats({
-
-total:carsData.length,
-approved:approvedCars.length,
-pending:pendingCars.length,
-revenue,
-avgRating:Number(avgRating.toFixed(1)),
-reviews:totalReviews,
-bookings:acceptedBookings.length
-
-});
-
-});
-
-},[token]);
 
 /* GRAPH DATA */
 
@@ -159,19 +134,19 @@ cars
 
 return(
 
-<div className="min-h-screen bg-gradient-to-br from-[#020b0a] via-[#041f1e] to-[#020b0a] text-white p-6">
+<div className="min-h-screen bg-gradient-to-br from-[#020b0a] via-[#041f1e] to-[#020b0a] text-white px-3 py-4 sm:px-5 lg:px-8">
 
-<div className="max-w-7xl mx-auto space-y-8">
+<div className="max-w-7xl mx-auto space-y-6 lg:space-y-8">
 
 {/* HEADER */}
 
-<div>
+<div className="flex flex-col gap-2">
 
-<h1 className="text-3xl font-bold text-emerald-300">
+<h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-emerald-300">
 Dashboard
 </h1>
 
-<p className="text-gray-400 text-sm">
+<p className="text-gray-400 text-xs sm:text-sm">
 Business analytics overview
 </p>
 
@@ -179,7 +154,7 @@ Business analytics overview
 
 {/* STATS */}
 
-<div className="grid md:grid-cols-6 gap-6">
+<div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
 
 <StatCard icon={<Car size={20}/>} title="Total Cars" value={stats.total}/>
 <StatCard icon={<CheckCircle size={20}/>} title="Approved Cars" value={stats.approved}/>
@@ -192,24 +167,24 @@ Business analytics overview
 
 {/* GRAPHS */}
 
-<div className="grid md:grid-cols-2 gap-6">
+<div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
 
-<div className="bg-white/10 border border-white/10 rounded-3xl p-6">
+<div className="bg-white/10 border border-white/10 rounded-3xl p-4 sm:p-6 overflow-hidden">
 
 <h3 className="text-sm text-gray-300 mb-4">
 Bookings Analytics
 </h3>
 
-<ResponsiveContainer width="100%" height={260}>
-
-<BarChart data={bookingGraph}>
-<XAxis dataKey="month" stroke="#9ca3af"/>
-<YAxis stroke="#9ca3af"/>
-<Tooltip/>
-<Bar dataKey="bookings" fill="#10b981"/>
-</BarChart>
-
-</ResponsiveContainer>
+<div className="h-[220px] sm:h-[260px] lg:h-[320px] w-full">
+  <ResponsiveContainer width="100%" height="100%">
+    <BarChart data={bookingGraph}>
+      <XAxis dataKey="month" stroke="#9ca3af" />
+      <YAxis stroke="#9ca3af" />
+      <Tooltip />
+      <Bar dataKey="bookings" fill="#10b981" />
+    </BarChart>
+  </ResponsiveContainer>
+</div>
 
 </div>
 
@@ -249,7 +224,7 @@ strokeWidth={3}
 Top Quality Car
 </h3>
 
-<div className="flex justify-between items-center">
+<div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4">
 
 <div>
 <p className="font-semibold">{topCar.name}</p>
@@ -271,7 +246,7 @@ Top Quality Car
 
 {/* LATEST INVENTORY */}
 
-<div className="bg-white/10 border border-white/10 rounded-3xl p-6">
+<div className="bg-white/10 border border-white/10 rounded-3xl p-4 sm:p-6">
 
 <h3 className="text-lg font-semibold text-emerald-300 mb-4">
 Latest Inventory
@@ -290,7 +265,7 @@ return(
 
 <div
 key={car._id}
-className="flex justify-between items-center bg-white/5 rounded-xl px-4 py-3 hover:bg-white/10 transition"
+className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white/5 rounded-xl p-4 hover:bg-white/10 transition"
 >
 
 <div>
@@ -305,13 +280,15 @@ className="flex justify-between items-center bg-white/5 rounded-xl px-4 py-3 hov
 
 </div>
 
-<div className="flex items-center gap-6">
+<div className="flex flex-wrap items-center gap-3 sm:gap-6">
 
-<span className="text-emerald-300 font-semibold">
+<span className="text-emerald-300 font-semibold text-sm sm:text-base">
 ₹{car.price}
 </span>
 
-<span className={`text-xs ${statusColor}`}>
+<span
+className={`px-3 py-1 rounded-full text-[11px] sm:text-xs font-medium bg-white/10 ${statusColor}`}
+>
 {car.status} </span>
 
 </div>
@@ -347,21 +324,21 @@ value:any;
 
 return(
 
-<div className="bg-white/10 border border-white/10 rounded-3xl p-6 flex items-center justify-between hover:bg-white/15 transition">
+<div className="bg-white/10 border border-white/10 rounded-3xl p-4 sm:p-6 flex items-center justify-between hover:bg-white/15 transition hover:bg-white/15 transition">
 
 <div>
 
-<p className="text-xs text-gray-400 mb-1">
+<p className="text-xs sm:text-sm text-gray-400 mb-1">
 {title}
 </p>
 
-<p className="text-2xl font-bold text-emerald-300">
+<p className="text-xl sm:text-2xl lg:text-3xl font-bold text-emerald-300 text-emerald-300">
 {value}
 </p>
 
 </div>
 
-<div className="text-emerald-400">
+<div className="text-emerald-400 scale-90 sm:scale-100">
 {icon}
 </div>
 

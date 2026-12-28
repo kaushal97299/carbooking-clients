@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { isTokenExpired, logoutUser } from "../app/utils/Cauth";
 import axios from "axios";
@@ -71,17 +71,29 @@ useEffect(() => {
 
   /* ================= BUBBLES ================= */
 
-  const bubbles = useMemo(
-    () =>
-      Array.from({ length: 25 }).map((_, i) => ({
-        id: i,
-        left: `${Math.random() * 100}%`,
-        size: 20 + Math.random() * 60,
-        delay: `${Math.random() * 5}s`,
-        duration: `${12 + Math.random() * 10}s`,
-      })),
-    []
-  );
+ /* ================= BUBBLES ================= */
+
+const [bubbles, setBubbles] = useState<
+  {
+    id: number;
+    left: string;
+    size: number;
+    delay: string;
+    duration: string;
+  }[]
+>([]);
+
+useEffect(() => {
+  const generatedBubbles = Array.from({ length: 25 }).map((_, i) => ({
+    id: i,
+    left: `${Math.random() * 100}%`,
+    size: 20 + Math.random() * 60,
+    delay: `${Math.random() * 5}s`,
+    duration: `${12 + Math.random() * 10}s`,
+  }));
+
+  setBubbles(generatedBubbles);
+}, []);
 
   /* ================= VALIDATION ================= */
 

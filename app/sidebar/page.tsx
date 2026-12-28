@@ -4,7 +4,7 @@
 import { useState, useEffect } from "react";
 import { isTokenExpired, logoutUser } from "../utils/Cauth";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+
 import {
   Home,
   Package,
@@ -21,13 +21,22 @@ import {
   HelpCircle,
   LogOut,
   User,
+  CarFront,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
 
-export default function Sidebar() {
+export default function Sidebar({
+  collapsed,
+  setCollapsed,
+}: {
+  collapsed: boolean;
+  setCollapsed: (value: boolean) => void;
+}) {
   const [open, setOpen] = useState(false);
   const [userEmail, setUserEmail] = useState<string>("");
 
-  const router = useRouter();
+
 
 /* ================= TOKEN EXPIRY WATCHER ================= */
 
@@ -68,61 +77,189 @@ const handleLogout = () => {
     <>
       {/* DESKTOP SIDEBAR */}
       <aside
-        className="hidden md:block fixed left-0 top-0 h-screen w-64
-        bg-gradient-to-b from-[#020b0a] via-[#041f1e] to-[#020b0a]
-        text-gray-300 shadow-2xl border-r border-white/10"
+       className={`
+  hidden md:flex
+  fixed left-0 top-0 bottom-0 z-40
+  flex-col
+  ${collapsed ? "w-20" : "w-60 lg:w-64"}
+  bg-gradient-to-b from-[#020b0a] via-[#082421] to-[#020b0a]
+  border-r border-white/[0.08]
+  shadow-2xl
+  transition-all duration-300 ease-in-out
+`}
       >
         {/* LOGO */}
-        <div className="px-5 py-3 text-lg font-semibold text-white border-b border-white/10">
-          🚗 Car Booking
-        </div>
+        {/* LOGO + TOGGLE */}
+<div
+  className={`
+    h-[76px] shrink-0 flex items-center
+    ${collapsed ? "flex-col justify-center gap-1 px-2" : "justify-between px-3"}
+    border-b border-white/[0.08]
+  `}
+>
+  <div className="flex items-center gap-2 overflow-hidden">
+
+    <div className={`
+      ${collapsed ? "w-9 h-9" : "w-10 h-10"}
+      shrink-0 rounded-xl bg-emerald-400/10
+      flex items-center justify-center
+    `}>
+      <CarFront className="w-6 h-6 text-emerald-400" />
+    </div>
+
+    {!collapsed && (
+      <div className="whitespace-nowrap">
+        <h2 className="text-base font-bold text-white">
+          Car Booking
+        </h2>
+        <p className="text-[10px] text-emerald-400">
+          Client Portal
+        </p>
+      </div>
+    )}
+
+  </div>
+
+  <button
+    onClick={() => setCollapsed(!collapsed)}
+    title={collapsed ? "Expand Sidebar" : "Collapse Sidebar"}
+    aria-label={collapsed ? "Expand Sidebar" : "Collapse Sidebar"}
+    className="p-1.5 rounded-lg text-gray-400 hover:text-emerald-400 hover:bg-white/10 transition"
+  >
+    {collapsed ? (
+      <PanelLeftOpen size={18} />
+    ) : (
+      <PanelLeftClose size={18} />
+    )}
+  </button>
+
+</div>
 
         {/* USER */}
-        <div className="px-5 py-3 border-b border-white/10">
-          <p className="text-[10px] uppercase text-gray-400">
-            Logged in as
-          </p>
+       {/* USER */}
+<div
+  className={`
+    px-3 py-4 border-b border-white/[0.08]
+    ${collapsed ? "flex justify-center" : ""}
+  `}
+>
+  <Link
+    href="/profile"
+    title={userEmail || "Profile"}
+    className="flex items-center gap-3 p-2 rounded-xl hover:bg-white/10 transition"
+  >
+    <User className="text-emerald-400 shrink-0" size={20} />
 
-          <div className="flex items-center gap-2 mt-1">
-            <User size={14} className="text-emerald-300" />
+    {!collapsed && (
+      <div className="min-w-0">
+        <p className="text-[10px] text-gray-500">
+          Logged in as
+        </p>
 
-            <Link
-              href="/profile"
-              className="text-sm text-white truncate
-              hover:text-emerald-300 hover:underline transition"
-            >
-              {userEmail || "Loading..."}
-            </Link>
-          </div>
-        </div>
+        <p className="text-xs text-white truncate mt-1">
+          {userEmail || "Loading..."}
+        </p>
+      </div>
+    )}
+  </Link>
+</div>
 
         <div className="px-5 pt-4 pb-2 text-[10px] uppercase text-gray-400">
           Manage Business
         </div>
 
         {/* MENU */}
-        <nav className="px-3 space-y-1 text-xs">
-          <SidebarLink href="/dashboard" icon={<Home size={14} />} label="Dashboard" />
-          <SidebarLink href="/order" icon={<Package size={14} />} label="Orders" />
-          <SidebarLink href="/pricing" icon={<IndianRupee size={14} />} label="Pricing" />
-          <SidebarLink href="/claims" icon={<FileText size={14} />} label="Claims" />
-          <SidebarLink href="/inventory" icon={<Layers size={14} />} label="Inventory" />
-          <SidebarLink href="/quality" icon={<ShieldCheck size={14} />} label="Quality" />
-          <SidebarLink href="/payments" icon={<CreditCard size={14} />} label="Payments" />
-          <SidebarLink href="/warehouse" icon={<Warehouse size={14} />} label="Warehouse" />
-          <SidebarLink href="/services" icon={<Briefcase size={14} />} label="Services" />
-        </nav>
+        {/* DESKTOP MENU */}
+<nav className="flex-1 overflow-y-auto sidebar-scroll px-3 pb-4 space-y-1">
+
+  <SidebarLink
+    href="/dashboard"
+    icon={<Home size={19} />}
+    label="Dashboard"
+    collapsed={collapsed}
+  />
+
+  <SidebarLink
+    href="/order"
+    icon={<Package size={19} />}
+    label="Orders"
+    collapsed={collapsed}
+  />
+
+  <SidebarLink
+    href="/pricing"
+    icon={<IndianRupee size={19} />}
+    label="Pricing"
+    collapsed={collapsed}
+  />
+
+  <SidebarLink
+    href="/claims"
+    icon={<FileText size={19} />}
+    label="Claims"
+    collapsed={collapsed}
+  />
+
+  <SidebarLink
+    href="/inventory"
+    icon={<Layers size={19} />}
+    label="Inventory"
+    collapsed={collapsed}
+  />
+
+  <SidebarLink
+    href="/quality"
+    icon={<ShieldCheck size={19} />}
+    label="Quality"
+    collapsed={collapsed}
+  />
+
+  <SidebarLink
+    href="/payments"
+    icon={<CreditCard size={19} />}
+    label="Payments"
+    collapsed={collapsed}
+  />
+
+  <SidebarLink
+    href="/warehouse"
+    icon={<Warehouse size={19} />}
+    label="Warehouse"
+    collapsed={collapsed}
+  />
+
+  <SidebarLink
+    href="/services"
+    icon={<Briefcase size={19} />}
+    label="Services"
+    collapsed={collapsed}
+  />
+
+</nav>
 
         {/* LOGOUT */}
-        <button
-          onClick={handleLogout}
-          className="absolute bottom-6 left-4 right-4 flex items-center gap-2
-          px-3 py-2 rounded-md text-xs text-red-400
-          hover:text-white hover:bg-red-500/20 transition"
-        >
-          <LogOut size={14} />
-          Logout
-        </button>
+        {/* DESKTOP LOGOUT */}
+<div className="shrink-0 p-3 border-t border-white/10">
+
+  <button
+    onClick={handleLogout}
+    title="Logout"
+    className={`
+      w-full flex items-center
+      ${collapsed ? "justify-center" : "gap-3"}
+      px-3 py-3 rounded-xl
+      text-sm text-red-400
+      hover:bg-red-500/10 hover:text-red-300
+      transition
+    `}
+  >
+    <LogOut size={19} />
+
+    {!collapsed && <span>Logout</span>}
+
+  </button>
+
+</div>
       </aside>
 
       {/* MOBILE NAV */}
@@ -211,24 +348,37 @@ function SidebarLink({
   href,
   icon,
   label,
+  collapsed = false,
 }: {
   href: string;
   icon: React.ReactNode;
   label: string;
+  collapsed?: boolean;
 }) {
   return (
     <Link
       href={href}
-      className="flex items-center gap-2 px-3 py-2 rounded-md
-      text-gray-300 text-xs font-medium
-      hover:bg-white/10 hover:text-emerald-300 transition"
+      title={collapsed ? label : undefined}
+      className={`
+        flex items-center
+        ${collapsed ? "justify-center px-2" : "gap-3 px-3"}
+        py-3 rounded-xl
+        text-gray-300 text-sm font-medium
+        hover:bg-emerald-400/10
+        hover:text-emerald-300
+        transition-all duration-200
+      `}
     >
       {icon}
-      <span>{label}</span>
+
+      {!collapsed && (
+        <span className="whitespace-nowrap">
+          {label}
+        </span>
+      )}
     </Link>
   );
 }
-
 function BottomLink({
   href,
   icon,
